@@ -15,17 +15,27 @@ An offline-first, AI-assisted programming academy and desktop development enviro
 - **Learning Progress** — XP, levels, streaks, activity heatmap, per-language completion, achievements and recent activity, computed from real tracked data.
 - **Legal & Rules** — the Legal & Responsible Use Center: Terms of Service, Disclaimer, Acceptable Use Policy, Official User Rulebook, Educational Content Agreement, Privacy and Data Handling, and Third-Party Tools and Licensing. Includes a first-launch agreement gate, recorded acceptances with history, renewed acceptance when the agreement version changes, rulebook reminders on tool screens and a locally protected administrator console for editing documents, publishing versions and viewing agreement statistics.
 - **Settings** — profile, teaching mode, sound, ambient effects, editor, AI, data and **application updates** (status, progress, restart-to-install).
+- **Accounts & suspensions** - local account sign-up/sign-in gate (PBKDF2-SHA256 password hashes), signed-in account chip in the sidebar, Account card in Settings, and an owner moderation panel in the Legal & Rules administrator console that bans usernames or account IDs and publishes `banned.json` so every installed copy locks suspended accounts out of the entire app.
 - **Automatic updates** — installed builds check for a newer version on launch and every 6 hours, download it in the background and install it on restart. A pill in the title bar announces available, downloading and ready-to-install updates.
 
 ## Legal & Responsible Use Center
 
 - First launch shows the agreement gate with Terms of Service, Disclaimer, Acceptable Use Policy and the Official Rulebook. The acceptance checkbox is never pre-checked, Accept stays disabled until it is ticked, and closing the window does not count as acceptance.
 - Declining keeps the user on the Legal Center and Settings while locking Dashboard, AI Teacher, Academy, Live Studio, AI Debugger, Project Builder, Free Toolbox, Local AI and Progress until the agreement is accepted.
-- Acceptances are stored locally in the app state (`project-zero-state`): agreement version, timestamp, effective date, accepted document identifiers and the local profile label (there is no account system). History is viewable in the Legal Center.
+- Acceptances are stored locally in the app state (`project-zero-state`) next to the signed-in account: agreement version, timestamp, effective date, accepted document identifiers and a local profile label. History is viewable in the Legal Center.
 - Publishing a new agreement version marks earlier acceptances as outdated and requests renewed acceptance before restricted features reopen.
-- Administrator controls are protected by a locally stored SHA-256 passcode hash. Unlocking lasts for the application session only. Admins can edit document text (originals are always restorable), change the title, publish a new version and effective date, and review agreement statistics.
+- Administrator controls are protected by a locally stored SHA-256 passcode hash. Unlocking lasts for the application session only. Admins can edit document text (originals are always restorable), change the title, publish a new version and effective date, review agreement statistics, and manage/publish the account suspension list.
 - Tool screens (Studio, Debugger, Builder, Toolbox, Local AI) show a compact rulebook reminder that links to the Official Rulebook and can be hidden for the session.
 - The policy documents are drafted by the project owner and have **not** been reviewed by legal counsel. Nothing in the app claims they are legally reviewed or legally enforceable.
+
+## Accounts & suspensions
+
+- Project Zero opens on an account gate: create a local account (username + password of 6+ characters) or sign in. Accounts exist only on the device (Zustand persist under `project-zero-accounts`); there is no account server, email or remote profile.
+- Passwords are salted and hashed with PBKDF2-SHA256 (120,000 iterations) through WebCrypto; only salt + hash are stored. Sign out from the sidebar account chip or Settings -> Account.
+- Suspension list: the public repo holds `banned.json` on `main` (usernames and/or account IDs, with optional reasons). Installed apps fetch it on launch and every 15 minutes through the main process; a matching signed-in account is locked out of the entire app (no Academy, Studio, AI, Builder, Toolbox or Local AI). A missing file is treated as an empty list. `PZ_BAN_LIST_URL` (http/https) overrides the feed for testing or a mirror.
+- Owner moderation: Legal & Rules -> Administrator (passcode-gated) -> Account moderation & suspension list. Queue usernames/account IDs (or suspend a local account with one click), then enter a GitHub token with Contents: read/write on the repository and press Publish suspension list. The token stays in local storage on this device and is only used for the GitHub Contents API call from the main process. The app refuses to queue a suspension for the account currently signed in.
+- Limits, stated plainly: accounts are device-local, so a determined person can create a different account with a new username; suspensions block the listed usernames and account IDs on every installation that syncs the list. A production-grade account system with server-verified identities would need a backend.
+- Signing in is required before the Legal & Rules agreement gate appears; both gates apply (suspension lockout first, then agreement acceptance).
 
 ## Automatic updates
 
@@ -45,11 +55,11 @@ Electron 37, electron-vite, Vite 6, React 19, TypeScript 5.8, Zustand 5, Monaco 
 npm install          # install dependencies
 npm run dev          # run in development with hot reload
 npm run typecheck    # type-check main, preload and renderer
-npm test             # run the Vitest suite (48 tests)
+npm test             # run the Vitest suite (57 tests)
 npm run build        # build main, preload and renderer into out/
 npm run start        # preview the production build in Electron
 npm run package      # build an unpacked Windows app in dist/
-npm run dist         # build a Windows installer in dist/
+npm run dist         # build a Windows installer in release/
 ```
 
 ## Project layout
