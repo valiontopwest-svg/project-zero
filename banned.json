@@ -1,0 +1,6 @@
+{
+  "updatedAt": "2026-12-18T00:00:00.000Z",
+  "note": "Owner suspension list for Project Zero. Add usernames under \"usernames\" or account IDs under \"ids\" (value + optional reason), or publish from Legal & Rules > Administrator > Account moderation. Installed copies sync this file on launch and every 15 minutes.",
+  "usernames": [],
+  "ids": []
+}
